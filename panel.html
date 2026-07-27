@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bot WhatsApp - Panel de Control</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .qr-box {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .qr-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            display: inline-block;
+            margin: 20px 0;
+        }
+
+        #qr {
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #666;
+        }
+
+        .status {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.2em;
+        }
+
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .status.waiting {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffc107;
+        }
+
+        .instructions {
+            background: #e7f3ff;
+            border-left: 5px solid #2196F3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .instructions h3 {
+            color: #1976D2;
+            margin-bottom: 15px;
+        }
+
+        .instructions ol {
+            margin-left: 25px;
+            line-height: 2;
+        }
+
+        .instructions li {
+            margin: 10px 0;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.3s;
+            margin: 10px 5px;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220,53,69,0.4);
+        }
+
+        .sellers {
+            margin-top: 20px;
+        }
+
+        .seller-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+        }
+
+        .seller-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .seller-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .seller-schedule {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .badge-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .btn-toggle {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-toggle.active {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-toggle.inactive {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
+
+        .lead-item {
+            background: linear-gradient(to right, #e8f5e9, #f1f8e9);
+            border-left: 5px solid #4caf50;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .lead-item .lead-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .lead-item .lead-phone {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .lead-item .lead-time {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .lead-item .lead-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .lead-item .lead-detail {
+            display: flex;
+            align-items: center;
+            font-size: 0.95em;
+        }
+
+        .lead-item .lead-detail strong {
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🤖 Bot WhatsApp - Panel de Control</h1>
+            <div id="status" class="status waiting">⏳ Conectando con el servidor...</div>
+
+            <div class="qr-box">
+                <h2>📱 Escanea este código QR</h2>
+                <div class="qr-container">
+                    <div id="qr">⏳ Cargando código QR...</div>
+                </div>
+            </div>
+
+            <div class="instructions">
+                <h3>📱 Pasos para vincular WhatsApp:</h3>
+                <ol>
+                    <li><strong>Abre WhatsApp</strong> en tu celular</li>
+                    <li>Ve a <strong>⚙️ Configuración</strong> → <strong>Dispositivos vinculados</strong></li>
+                    <li>Toca <strong>"Vincular un dispositivo"</strong></li>
+                    <li><strong>Escanea el código QR</strong> que aparece arriba</li>
+                    <li>¡Listo! El bot se conectará automáticamente ✅</li>
+                </ol>
+            </div>
+
+            <button class="btn btn-danger" onclick="resetConnection()" style="width:100%">
+                🔄 Resetear Conexión y Generar Nuevo QR
+            </button>
+        </div>
+
+        <div class="card">
+            <h3>👥 Gestión de Vendedores</h3>
+            <div class="sellers" id="sellers">
+                <div class="loading">⏳ Cargando vendedores...</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📊 Últimos Leads Capturados</h3>
+            <div id="leads-container">
+                <div class="loading">⏳ Esperando nuevos leads...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        // Manejo del código QR
+        socket.on("qr", (qrData) => {
+            console.log("QR recibido");
+            document.getElementById("qr").innerHTML = `<img src="${qrData}" style="max-width:300px;border:3px solid #25D366;border-radius:10px" alt="Código QR">`;
+            document.getElementById("status").innerHTML = '📱 Escanea el código QR con WhatsApp';
+            document.getElementById("status").className = 'status waiting';
+        });
+
+        // Manejo de conexión exitosa
+        socket.on("connected", () => {
+            console.log("Bot conectado");
+            document.getElementById("qr").innerHTML = "<h2 style='color:#28a745'>✅ ¡Conectado Exitosamente!</h2>";
+            document.getElementById("status").innerHTML = '✅ Bot conectado y operativo';
+            document.getElementById("status").className = 'status connected';
+        });
+
+        // Manejo de desconexión
+        socket.on("disconnected", () => {
+            console.log("Bot desconectado");
+            document.getElementById("status").innerHTML = '❌ Desconectado - Reconectando...';
+            document.getElementById("status").className = 'status waiting';
+        });
+
+        // Actualizar vendedores cuando cambie el estado
+        socket.on("seller-status-changed", () => {
+            console.log("Estado de vendedor cambió");
+            loadSellers();
+        });
+
+        // Cargar lista de vendedores
+        async function loadSellers() {
+            try {
+                const response = await fetch("/api/sellers");
+                const sellers = await response.json();
+                console.log("Vendedores cargados:", sellers);
+                
+                let html = '';
+                sellers.forEach(seller => {
+                    const schedClass = seller.isInSchedule ? 'badge-active' : 'badge-inactive';
+                    const schedText = seller.isInSchedule ? '✅ EN HORARIO' : '⏰ FUERA';
+                    
+                    html += `
+                        <div class="seller-item">
+                            <div class="seller-info">
+                                <span class="seller-name">${seller.name}</span>
+                                <span class="seller-schedule">
+                                    📅 ${seller.schedule} 
+                                    <span class="badge ${schedClass}">${schedText}</span>
+                                    ${seller.hasSheet ? '📊' : '❌ Sin hoja'}
+                                </span>
+                            </div>
+                            <button class="btn-toggle ${seller.active ? 'active' : 'inactive'}" 
+                                    onclick="toggleSeller('${seller.name}')">
+                                ${seller.active ? '✅ Activo' : '❌ Inactivo'}
+                            </button>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById("sellers").innerHTML = html;
+            } catch (error) {
+                console.error("Error cargando vendedores:", error);
+                document.getElementById("sellers").innerHTML = '<div style="color:red">❌ Error cargando vendedores</div>';
+            }
+        }
+
+        // Cambiar estado de vendedor
+        async function toggleSeller(name) {
+            try {
+                await fetch("/api/sellers/toggle", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name })
+                });
+                console.log(`Estado de ${name} cambiado`);
+            } catch (error) {
+                console.error("Error cambiando estado:", error);
+            }
+        }
+
+        // Resetear conexión
+        async function resetConnection() {
+            if (confirm("⚠️ Esto eliminará la sesión actual y generará un nuevo código QR. ¿Continuar?")) {
+                try {
+                    await fetch("/api/reset-auth", { method: "POST" });
+                    alert("✅ Reseteo completo. Recargando en 3 segundos...");
+                    setTimeout(() => location.reload(), 3000);
+                } catch (error) {
+                    console.error("Error en reset:", error);
+                }
+            }
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("Página cargada, conectando...");
+            loadSellers();
+            
+            // Actualizar vendedores cada 30 segundos
+            setInterval(loadSellers, 30000);
+        });
+
+        // Debug de conexión de socket
+        socket.on('connect', () => {
+            console.log('Socket conectado');
+            document.getElementById("status").innerHTML = '🔗 Conectado al servidor';
+        });
+
+        socket.on('disconnect', () => {
+            console.log('Socket desconectado');
+        });
+
+        // Escuchar nuevos leads
+        const leadsArray = [];
+        const MAX_LEADS_DISPLAY = 10;
+
+        socket.on('new-lead', (lead) => {
+            console.log('Nuevo lead recibido:', lead);
+            
+            // Agregar al inicio del array
+            leadsArray.unshift(lead);
+            
+            // Mantener solo los últimos 10
+            if (leadsArray.length > MAX_LEADS_DISPLAY) {
+                leadsArray.pop();
+            }
+            
+            // Actualizar la visualización
+            updateLeadsDisplay();
+            
+            // Mostrar notificación visual
+            showNotification(`Nuevo lead: ${lead.name || 'Desconocido'} → ${lead.seller}`);
+        });
+
+        function updateLeadsDisplay() {
+            const container = document.getElementById('leads-container');
+            
+            if (leadsArray.length === 0) {
+                container.innerHTML = '<div class="loading">⏳ Esperando nuevos leads...</div>';
+                return;
+            }
+            
+            let html = '';
+            leadsArray.forEach((lead, index) => {
+                html += `
+                    <div class="lead-item" style="animation-delay: ${index * 0.1}s">
+                        <div class="lead-header">
+                            <div class="lead-phone">📱 ${lead.phone}</div>
+                            <div class="lead-time">🕒 ${lead.date}</div>
+                        </div>
+                        <div class="lead-details">
+                            <div class="lead-detail">
+                                <strong>👤 Nombre:</strong> ${lead.name}
+                            </div>
+                            <div class="lead-detail">
+                                <strong>👨‍💼 Asesor:</strong> ${lead.seller}
+                            </div>
+                            <div class="lead-detail">
+                                <strong>📍 Origen:</strong> ${lead.source}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function showNotification(message) {
+            const status = document.getElementById('status');
+            const originalClass = status.className;
+            const originalText = status.innerHTML;
+            
+            status.className = 'status connected';
+            status.innerHTML = `✨ ${message}`;
+            
+            setTimeout(() => {
+                status.className = originalClass;
+                status.innerHTML = originalText;
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

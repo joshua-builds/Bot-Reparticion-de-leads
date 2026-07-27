@@ -1,0 +1,33 @@
+{
+  "name": "whatsapp-leads-bot",
+  "version": "1.0.0",
+  "description": "Bot de WhatsApp para distribución automática de leads a vendedores",
+  "main": "bot.js",
+  "type": "module",
+  "scripts": {
+    "start": "node bot.js",
+    "dev": "nodemon bot.js",
+    "panel": "node abrir-bot.js"
+  },
+  "keywords": [
+    "whatsapp",
+    "bot",
+    "leads",
+    "google-sheets"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.6.0",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "googleapis": "^126.0.1",
+    "pino": "^8.17.2",
+    "qrcode": "^1.5.3",
+    "qrcode-terminal": "^0.12.0",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
